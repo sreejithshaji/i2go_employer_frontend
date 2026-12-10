@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import NextLink from 'next/link';
 import { Box, Typography } from '@mui/material';
 import { keyframes } from '@emotion/react';
-import { FiBriefcase, FiUsers, FiMessageCircle } from 'react-icons/fi';
+import { FiBriefcase, FiUsers, FiMessageCircle, FiUserCheck, FiAward } from 'react-icons/fi';
+import { useI18n } from '@/features/i18n';
 import { plural } from '@/lib/i18n/config';
 import { brand as b } from '@/app/theme';
 
@@ -40,7 +41,7 @@ const flow = keyframes`
   to   { background-position: -200% 0; }
 `;
 
-const ICONS = { live: FiUsers, professions: FiBriefcase, german: FiMessageCircle };
+const ICONS = { live: FiUsers, professions: FiBriefcase, german: FiMessageCircle, placed: FiUserCheck, retention: FiAward };
 
 const sheen = keyframes`
   from { transform: translateX(-120%); }
@@ -52,8 +53,9 @@ const sheen = keyframes`
  * other while their figure counts up from 0, then float gently; each has an
  * icon tile with a breathing glow (the live card adds a pinging dot) and an
  * accent bar with light flowing along it. `stats`: [{ key, count, forms,
- * label, href? }] where `forms` is the plural pair ({ one, other }) for the
- * figure; with `href` the whole card is a link.
+ * label, href?, decimals? }] where `forms` is the plural pair ({ one, other })
+ * for the figure; with `href` the whole card is a link; `decimals` digits are
+ * kept while counting and the figure is formatted for the page language.
  * Only real figures; the caller drops a stat with 0. With reduced motion the
  * final figures show at once and nothing moves.
  */
@@ -76,7 +78,11 @@ export default function HeroStats({ stats = [] }) {
 }
 
 function StatCard({ stat, index, delay }) {
-    const value = useCountUp(stat.count, delay);
+    const { lang } = useI18n();
+    const decimals = stat.decimals ?? 0;
+    const value = useCountUp(stat.count, delay, decimals);
+    const fmt = new Intl.NumberFormat(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    const show = (n) => plural(stat.forms, n, { count: fmt.format(n) });
     const Icon = ICONS[stat.key] ?? FiUsers;
     const live = stat.key === 'live';
     const link = stat.href ? { component: NextLink, href: stat.href } : {};
@@ -159,9 +165,9 @@ function StatCard({ stat, index, delay }) {
             {/* The final figure for screen readers; the counting one is visual only. */}
             <Typography component="p" sx={{ m: 0, fontSize: { xs: 20, md: 22 }, lineHeight: 1.2, fontWeight: 800, letterSpacing: '-0.6px', color: b.ink }}>
                 <Box component="span" aria-hidden sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                    {plural(stat.forms, value)}
+                    {show(value)}
                 </Box>
-                <Box component="span" sx={visuallyHidden}>{plural(stat.forms, stat.count)}</Box>
+                <Box component="span" sx={visuallyHidden}>{show(stat.count)}</Box>
             </Typography>
             <Typography component="p" sx={{ m: 0, mt: 0.5, fontSize: 12, lineHeight: 1.5, fontWeight: 600, color: b.muted }}>
                 {stat.label}
@@ -177,7 +183,7 @@ function StatCard({ stat, index, delay }) {
  * first client render show `target`, so the page is right without JS; the
  * card is still invisible (rise animation) when the count restarts at 0.
  */
-function useCountUp(target, delay) {
+function useCountUp(target, delay, decimals = 0) {
     const [value, setValue] = useState(target);
     useEffect(() => {
         if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || target <= 1) return undefined;
@@ -187,12 +193,13 @@ function useCountUp(target, delay) {
         const tick = (now) => {
             if (start === undefined) start = now + delay;
             const t = Math.min(1, Math.max(0, (now - start) / COUNT_MS));
-            setValue(Math.round(target * (1 - (1 - t) ** 3)));
+            const factor = 10 ** decimals;
+            setValue(Math.round(target * (1 - (1 - t) ** 3) * factor) / factor);
             if (t < 1) frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
-    }, [target, delay]);
+    }, [target, delay, decimals]);
     return value;
 }
 

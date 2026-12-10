@@ -1,5 +1,5 @@
 import { connection } from 'next/server';
-import { countCandidates, getCandidates } from '@/app/modules/candidates/_1-domain/candidate_service';
+import { countCandidates } from '@/app/modules/candidates/_1-domain/candidate_service';
 import { getCategories, getLanguages, getListingStats, getSkills } from '@/app/modules/candidates/_1-domain/category_service';
 import { getGuides } from '@/app/modules/guides/_1-domain/guide_service';
 import { localName } from '@/lib/i18n/config';
@@ -7,6 +7,7 @@ import { getDictionary } from '@/lib/i18n/dictionaries';
 import { paths } from '@/lib/i18n/routes';
 import { pageMetadata } from '@/lib/seo/metadata';
 import HomeView from '../client/home/home-view';
+import { loadLatestCandidates } from './_shared/latest-candidates';
 
 export async function generateMetadata({ params }) {
     const { lang } = await params;
@@ -77,25 +78,6 @@ async function loadHeroFilters(lang) {
     };
 }
 
-// The homepage strip shows the fullest of the newest profiles first (category,
-// languages, role, experience, bio, photo), newest first within a tie, so the
-// first impression is a real profile rather than a half-filled one.
-function completeness(c) {
-    return (c.categories?.length > 0 ? 3 : 0)
-        + (c.languages?.length > 0 ? 2 : 0)
-        + (c.work_experience?.length > 0 ? 1 : 0)
-        + (c.experience != null ? 1 : 0)
-        + (c.bio ? 1 : 0)
-        + (c.photo_blurhash || c.photo_url ? 1 : 0);
-}
-
-function showcase(candidates) {
-    return candidates
-        .map((c, i) => ({ c, i, score: completeness(c) }))
-        .sort((x, y) => y.score - x.score || x.i - y.i)
-        .map(({ c }) => c);
-}
-
 export default async function HomePage({ params }) {
     const { lang } = await params;
     // Render per request, not at build time: the cards carry signed photo URLs
@@ -106,9 +88,7 @@ export default async function HomePage({ params }) {
     // `total` (live profiles) feeds the hero stat and employer step 01.
     // `germanB1` counts live candidates with German B1 or higher (same rule as ?de=B1).
     const [{ latest, total }, allJobs, guides, heroFilters, germanB1] = await Promise.all([
-        getCandidates({ page: 1 })
-            .then(({ candidates, total: count }) => ({ latest: showcase(candidates).slice(0, 12), total: count }))
-            .catch(() => ({ latest: [], total: 0 })),
+        loadLatestCandidates(),
         loadAllJobs(lang).catch(() => []),
         getGuides(lang).then((list) => list.slice(0, 3).map(({ slug, title, description }) => ({ slug, title, description }))).catch(() => []),
         loadHeroFilters(lang).catch(() => ({ professions: [], germanLevels: [], germanCertificate: false })),

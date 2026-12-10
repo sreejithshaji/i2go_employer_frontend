@@ -10,7 +10,6 @@ import HeroPhoto, { WIDE_HERO } from './hero-photo';
 import HeroSearch from './hero-search';
 import HeroStats from './hero-stats';
 import CategoryGrid from './category-grid';
-import CandidateTicker from './candidate-ticker';
 
 /**
  * Top of the homepage (plan §15, R3): a light hero over the animated
@@ -18,24 +17,24 @@ import CandidateTicker from './candidate-ticker';
  * the brand blue), lead, the candidate search and the animated stat cards, over a
  * recruitment photo that fills the right side (HeroPhoto).
  * `total`: live profiles; `jobs`: live categories;
- * `filters`: { suggestions, professions, germanLevels, germanCertificate } (9A.5, 9A.9.2);
- * `germanB1`: live candidates with German B1 or higher.
- * Stats (D18) come from real data only; a stat with 0 is hidden. The live
- * profiles and professions cards link to the candidate hub.
+ * `filters`: { suggestions, professions, germanLevels, germanCertificate } (9A.5, 9A.9.2).
+ * Stat cards: live profiles (real data, hidden at 0, links to the candidate
+ * hub), then fixed track-record figures (workers placed, retention rate) from
+ * PLACED / RETENTION below. `germanB1` is still passed in but not shown for now.
  * `categories`: every active category for the one-row slider along the
- * bottom of the hero; `latest`: newest candidates for the "Just joined"
- * ticker under it. From 900px the hero fills the screen (at least 640px) so
+ * bottom of the hero. From 900px the hero fills the screen (at least 640px) so
  * all of it shows without scrolling; on short screens (under 760px tall) the
  * lead and the portal button are hidden to make room.
  */
-export default function HeroSection({ total = 0, jobs = [], categories = [], latest = [], filters, germanB1 = 0 }) {
+export default function HeroSection({ total = 0, jobs = [], categories = [], filters }) {
     const { t, p } = useI18n();
     const h = t.landing.hero;
-    const professions = filters?.professions?.length ?? 0;
+    // Live profiles (real data, hidden at 0) plus fixed track-record figures set by hand in
+    // PLACED / RETENTION. The professions and German B1+ cards are not shown for now.
     const stats = [
         total > 0 && { key: 'live', count: total, forms: h.statLive, label: h.statLiveCaption, tag: h.statLiveTag, href: p.hub },
-        professions > 0 && { key: 'professions', count: professions, forms: h.statProfessions, label: h.statProfessionsCaption, href: p.hub },
-        germanB1 > 0 && { key: 'german', count: germanB1, forms: h.statGerman, label: h.statGermanCaption },
+        { key: 'placed', count: PLACED, forms: h.statPlaced, label: h.statPlacedCaption },
+        { key: 'retention', count: RETENTION, decimals: 1, forms: h.statRetention, label: h.statRetentionCaption },
     ].filter(Boolean);
 
     return (
@@ -104,20 +103,21 @@ export default function HeroSection({ total = 0, jobs = [], categories = [], lat
                     </Box>
                 </Container>
                 {/* Category row: same column as the text (starts where the H1 starts), centred
-                    vertically between the stat cards and the "Just joined" ticker. */}
+                    vertically between the stat cards and the bottom of the hero. */}
                 <Container
                     wide
-                    sx={{ position: 'relative', flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center', py: 3 }}
+                    sx={{ position: 'relative', flex: '1 1 auto', display: 'flex', flexDirection: 'column', justifyContent: 'center', pt: 3, pb: { xs: 4, md: 3 } }}
                 >
                     <CategoryGrid jobs={categories} singleRow sx={{ py: 0 }} />
-                </Container>
-                <Container wide sx={{ position: 'relative', pb: { xs: 4, md: 3 } }}>
-                    <CandidateTicker candidates={latest} />
                 </Container>
             </Box>
         </Box>
     );
 }
+
+// Track-record figures for the hero stat cards; update by hand.
+const PLACED = 300; // job seekers / workers placed
+const RETENTION = 98.2; // retention rate in percent
 
 // Desktop screens too short to show the whole hero without scrolling.
 const hideWhenShort = { '@media (min-width: 900px) and (max-height: 760px)': { display: 'none' } };

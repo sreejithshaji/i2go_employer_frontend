@@ -9,11 +9,21 @@ import { LOCALES, isLocale } from './config';
 //   /de/fachkraefte/[kategorie]/k-[nr]    one candidate (noindex)
 //   /de/ratgeber/[thema]                  guides
 //   /en/candidates/...  /en/guides/...    the same tree in English
+//
+// Company pages (menu-pages-plan.md), one translated segment each:
+//   /de/ueber-uns          /en/about-us
+//   /de/bench-to-bedside   /en/bench-to-bedside   skill training
+//   /de/personalanfrage    /en/recruitment-call
+//   /de/hier-einstellen    /en/hire-here             for employers
+//   /de/profil-melden      /en/report-your-profile   for candidates
 
 const SEGMENTS = {
-    de: { hub: 'fachkraefte', guides: 'ratgeber' },
-    en: { hub: 'candidates', guides: 'guides' },
+    de: { hub: 'fachkraefte', guides: 'ratgeber', about: 'ueber-uns', training: 'bench-to-bedside', recruitment: 'personalanfrage', employers: 'hier-einstellen', candidates: 'profil-melden' },
+    en: { hub: 'candidates', guides: 'guides', about: 'about-us', training: 'bench-to-bedside', recruitment: 'recruitment-call', employers: 'hire-here', candidates: 'report-your-profile' },
 };
+
+/** Single-segment pages whose segment differs per language. */
+const PAGE_KEYS = ['about', 'training', 'recruitment', 'employers', 'candidates'];
 
 export const hubSegment = (lang) => SEGMENTS[lang].hub;
 export const guidesSegment = (lang) => SEGMENTS[lang].guides;
@@ -39,6 +49,11 @@ export function paths(lang) {
         candidateShort: (publicNo) => `${hub}/k-${publicNo}`,
         guides,
         guide: (slug) => `${guides}/${slug}`,
+        about: `${base}/${SEGMENTS[lang].about}`,
+        training: `${base}/${SEGMENTS[lang].training}`,
+        recruitment: `${base}/${SEGMENTS[lang].recruitment}`,
+        employers: `${base}/${SEGMENTS[lang].employers}`,
+        candidates: `${base}/${SEGMENTS[lang].candidates}`,
         login: `${base}/login`,
         signup: `${base}/signup`,
         forgotPassword: `${base}/forgot-password`,
@@ -80,6 +95,9 @@ export function translatePath(pathname, toLang, slugMaps = {}) {
     const map = (list, slug) => (list ?? []).find((item) => item[fromLang] === slug)?.[toLang] ?? null;
     const [first, second, third] = rest;
     const out = [toLang];
+
+    const page = PAGE_KEYS.find((key) => SEGMENTS[fromLang][key] === first);
+    if (page) return `/${toLang}/${SEGMENTS[toLang][page]}`;
 
     if (first === SEGMENTS[fromLang].hub) {
         out.push(SEGMENTS[toLang].hub);

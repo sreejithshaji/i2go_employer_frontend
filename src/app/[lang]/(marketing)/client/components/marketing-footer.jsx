@@ -15,7 +15,7 @@ const linkSx = {
     '&:focus-visible': b.focusRing,
 };
 
-/** Company, contact and legal links (Impressum one click from every page), then the copyright row. */
+/** Company, company pages, contact and legal links (Impressum one click from every page), then the copyright row. */
 export default function MarketingFooter() {
     const { lang, t, p } = useI18n();
     const tel = COMPANY.phone.replace(/[^\d+]/g, '');
@@ -23,13 +23,24 @@ export default function MarketingFooter() {
     return (
         <Box component="footer" sx={{ bgcolor: b.bg1, borderTop: `1px solid ${b.line}`, pt: { xs: 5, md: 7 }, pb: 'calc(24px + env(safe-area-inset-bottom))' }}>
             <Container>
-                <Box sx={{ display: 'grid', gap: { xs: 4, md: 6 }, gridTemplateColumns: { xs: '1fr', md: '1.4fr 1fr 1fr' } }}>
+                <Box sx={{ display: 'grid', gap: { xs: 4, md: 6 }, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.4fr 1fr 1fr 1fr' } }}>
                     <Box>
                         <BrandLogo href={p.home} />
                         <Typography sx={{ mt: 2, maxWidth: 340, fontSize: 14, lineHeight: 1.6, color: b.muted }}>{t.landing.footer.tagline}</Typography>
                         <Box component="address" sx={{ mt: 2, fontStyle: 'normal', fontSize: 13, lineHeight: 1.6, color: b.muted }}>
                             <Box sx={{ fontWeight: 700, color: b.ink2 }}>{COMPANY.name}</Box>
                             {COMPANY.addressLines[lang].map((line) => <Box key={line}>{line}</Box>)}
+                        </Box>
+                    </Box>
+
+                    <Box component="nav" aria-label={t.landing.footer.company}>
+                        <Typography component="h2" sx={headingSx}>{t.landing.footer.company}</Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                            <Box component={NextLink} href={p.employers} sx={linkSx}>{t.landing.nav.employers}</Box>
+                            <Box component={NextLink} href={p.candidates} sx={linkSx}>{t.landing.nav.candidates}</Box>
+                            <Box component={NextLink} href={p.about} sx={linkSx}>{t.landing.nav.about}</Box>
+                            <Box component={NextLink} href={p.training} sx={linkSx}>{t.landing.nav.training}</Box>
+                            <Box component={NextLink} href={p.recruitment} sx={linkSx}>{t.landing.nav.recruitment}</Box>
                         </Box>
                     </Box>
 

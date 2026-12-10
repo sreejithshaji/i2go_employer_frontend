@@ -158,6 +158,7 @@ function Brand() {
         <Box
             component={NextLink}
             href={p.home}
+            aria-label="I2Go"
             sx={{
                 display: 'flex', alignItems: 'center', gap: 1.5, textDecoration: 'none', mx: 2.25,
                 borderRadius: `${b.radiusSm}px`, '&:focus-visible': b.focusRing,
@@ -174,10 +175,9 @@ function Brand() {
                     },
                 }}
             >
-                <Image src="/images/i2go_mark.png" alt="" width={36} height={21} style={{ objectFit: 'contain' }} />
+                <Image src="/images/i2go_mark_gold.png" alt="" width={30} height={32} style={{ objectFit: 'contain' }} />
             </Box>
             <Box className="fade" sx={fadeSx}>
-                <Typography sx={{ color: b.ink, fontFamily: 'inherit', fontSize: 18, fontWeight: 800, letterSpacing: '-0.4px', lineHeight: '22px' }}>I2Go</Typography>
                 <Typography sx={{ color: b.muted, fontFamily: 'inherit', fontSize: 11, fontWeight: 600 }}>{t.common.brandTag}</Typography>
             </Box>
         </Box>
@@ -431,11 +431,10 @@ export default function AppShell({ children }) {
                     {meta.headerSearch && (
                         <>
                             <Box ref={setHeaderSlot} sx={{ display: { xs: 'none', md: 'block' }, flex: 1, minWidth: 0 }} />
-                            <Box component={NextLink} href={p.home} sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1.25, textDecoration: 'none' }}>
+                            <Box component={NextLink} href={p.home} aria-label="I2Go" sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1.25, textDecoration: 'none' }}>
                                 <Box sx={{ width: 36, height: 36, borderRadius: '11px', bgcolor: '#fff', border: `1px solid ${b.line}`, boxShadow: b.shadow1, display: 'grid', placeItems: 'center' }}>
-                                    <Image src="/images/i2go_mark.png" alt="" width={32} height={19} style={{ objectFit: 'contain' }} />
+                                    <Image src="/images/i2go_mark_gold.png" alt="" width={25} height={26} style={{ objectFit: 'contain' }} />
                                 </Box>
-                                <Typography sx={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.4px', color: b.ink }}>I2Go</Typography>
                             </Box>
                         </>
                     )}
