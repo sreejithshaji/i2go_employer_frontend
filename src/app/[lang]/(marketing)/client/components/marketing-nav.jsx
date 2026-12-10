@@ -14,34 +14,64 @@ import { brand as b } from '@/app/theme';
 import BrandLogo from './brand-logo';
 import Container from './container';
 
-/** In-page anchors first, then the two portal sections that matter to visitors. */
+/**
+ * The employer and candidate pages first, then the portal sections, then the
+ * company pages (menu-pages-plan.md, D4: all seven stay in the top bar).
+ */
 function navLinks(t, p) {
     return [
-        { href: `${p.home}#employers`, label: t.landing.nav.employers },
-        { href: `${p.home}#candidates`, label: t.landing.nav.candidates },
+        { href: p.employers, label: t.landing.nav.employers },
+        { href: p.candidates, label: t.landing.nav.candidates },
         { href: p.hub, label: t.landing.nav.browse },
+        { href: p.training, label: t.landing.nav.training },
+        { href: p.recruitment, label: t.landing.nav.recruitment },
         { href: p.guides, label: t.landing.nav.guides },
+        { href: p.about, label: t.landing.nav.about },
     ];
 }
 
+// The seven links show from MUI's lg (1200px), slightly tighter below WIDE.
+// The account buttons need the extra room: below WIDE they are in the drawer,
+// so the menu button stays visible next to the links until then.
+const LINKS = '@media (min-width: 1200px)';
+const WIDE = '@media (min-width: 1400px)';
+
 const focusRing = b.focusRing;
 
+// The links sit in one rounded track (a segmented menu): each link is a pill
+// that fills on hover, and the current page is a raised white pill.
+const trackSx = {
+    p: 0.5, borderRadius: '999px', border: `1px solid ${b.line}`, bgcolor: 'rgba(255,255,255,0.6)',
+    boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.7)',
+};
+
+const trackDarkSx = { ...trackSx, borderColor: b.onDark.ring, bgcolor: 'rgba(255,255,255,0.04)', boxShadow: 'none' };
+
 const linkSx = {
-    px: 1.5, py: 1, borderRadius: `${b.radiusSm}px`, fontSize: 14, fontWeight: 700, color: b.ink2, textDecoration: 'none',
-    whiteSpace: 'nowrap',
-    transition: `background-color 250ms ${b.ease}, color 250ms ${b.ease}`,
-    '&:hover': { bgcolor: 'rgba(13,42,66,0.05)', color: b.ink },
+    display: 'inline-flex', alignItems: 'center', minHeight: 38, px: 1.5, borderRadius: '999px',
+    fontSize: 13.5, fontWeight: 700, color: b.goldText, textDecoration: 'none', whiteSpace: 'nowrap',
+    [WIDE]: { px: 2, fontSize: 14 },
+    transition: `background-color 200ms ${b.ease}, color 200ms ${b.ease}, box-shadow 200ms ${b.ease}`,
+    '&:hover': { bgcolor: 'rgba(154,103,0,0.08)', color: b.goldText },
+    '&[aria-current="page"]': { bgcolor: b.surface, boxShadow: b.shadow1, color: b.goldText },
     '&:focus-visible': focusRing,
 };
 
-// Dark glass over sections marked `data-nav-tone="dark"` (readTone): white text,
-// hairline borders.
+// Dark glass over sections marked `data-nav-tone="dark"` (readTone): the bright gold
+// for the link text, hairline borders.
 const linkDarkSx = {
     ...linkSx,
-    color: 'rgba(255,255,255,0.82)',
-    '&:hover': { bgcolor: b.onDark.hover, color: b.onDark.text },
+    color: b.gold,
+    '&:hover': { bgcolor: 'rgba(255,255,255,0.08)', color: b.gold },
+    '&[aria-current="page"]': { bgcolor: 'rgba(255,255,255,0.12)', color: b.gold },
     '&:focus-visible': b.focusRingDark,
 };
+
+/** True when `href` (not an #anchor) is the current page or a page below it. */
+function isCurrent(pathname, href) {
+    if (href.includes('#')) return false;
+    return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 // The reference's language pill (.lang-btn).
 const languagePillSx = {
@@ -182,11 +212,13 @@ function AccountMenu({ fontClass, dark }) {
 function MobileMenu({ open, onClose, fontClass }) {
     const { user, profile, isEmployer, signOut } = useAuth();
     const { t, p } = useI18n();
+    const pathname = usePathname();
     const displayName = profile?.full_name || user?.email || '';
     const rowSx = {
         display: 'flex', alignItems: 'center', minHeight: 48, px: 1.5, borderRadius: `${b.radiusSm}px`,
-        fontSize: 16, fontWeight: 700, color: b.ink, textDecoration: 'none',
+        fontSize: 16, fontWeight: 700, color: b.goldText, textDecoration: 'none',
         '&:hover': { bgcolor: b.surface3 },
+        '&[aria-current="page"]': { bgcolor: 'rgba(154,103,0,0.08)' },
         '&:focus-visible': focusRing,
     };
 
@@ -206,7 +238,16 @@ function MobileMenu({ open, onClose, fontClass }) {
             </Stack>
             <Box component="nav" aria-label={t.common.mainNav} sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                 {navLinks(t, p).map((link) => (
-                    <Box key={link.href} component={NextLink} href={link.href} onClick={onClose} sx={rowSx}>{link.label}</Box>
+                    <Box
+                        key={link.href}
+                        component={NextLink}
+                        href={link.href}
+                        onClick={onClose}
+                        aria-current={isCurrent(pathname, link.href) ? 'page' : undefined}
+                        sx={rowSx}
+                    >
+                        {link.label}
+                    </Box>
                 ))}
                 {isEmployer && <Box component={NextLink} href={p.wishlist} onClick={onClose} sx={rowSx}>{t.nav.wishlist}</Box>}
                 {isEmployer && <Box component={NextLink} href={p.enquiries} onClick={onClose} sx={rowSx}>{t.nav.enquiries}</Box>}
@@ -250,6 +291,7 @@ function MobileMenu({ open, onClose, fontClass }) {
 export default function MarketingNav({ fontClass, overlay = false }) {
     const { user } = useAuth();
     const { t, p } = useI18n();
+    const pathname = usePathname();
     const [drawerOpen, setDrawerOpen] = useState(false);
     // false in the server HTML and while hydrating, true after.
     const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -274,15 +316,23 @@ export default function MarketingNav({ fontClass, overlay = false }) {
             <Container wide sx={{ display: 'flex', alignItems: 'center', gap: 2, height: { xs: b.navHeightMobile, md: b.navHeight } }}>
                 <BrandLogo href={p.home} dark={dark} large />
 
-                <Box component="nav" aria-label={t.common.mainNav} sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 0.25, mx: 'auto' }}>
+                <Box component="nav" aria-label={t.common.mainNav} sx={{ ...(dark ? trackDarkSx : trackSx), display: 'none', [LINKS]: { display: 'flex' }, alignItems: 'center', gap: 0.5, mx: 'auto' }}>
                     {navLinks(t, p).map((link) => (
-                        <Box key={link.href} component={NextLink} href={link.href} sx={dark ? linkDarkSx : linkSx}>{link.label}</Box>
+                        <Box
+                            key={link.href}
+                            component={NextLink}
+                            href={link.href}
+                            aria-current={isCurrent(pathname, link.href) ? 'page' : undefined}
+                            sx={dark ? linkDarkSx : linkSx}
+                        >
+                            {link.label}
+                        </Box>
                     ))}
                 </Box>
 
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', ml: { xs: 'auto', lg: 0 }, flexShrink: 0 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', ml: 'auto', [LINKS]: { ml: 0 }, flexShrink: 0 }}>
                     <LanguageSwitcher showIcon={false} sx={dark ? languagePillDarkSx : languagePillSx} />
-                    <Box sx={{ display: { xs: 'none', lg: 'flex' }, alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: 'none', [WIDE]: { display: 'flex' }, alignItems: 'center', gap: 1 }}>
                         {user ? (
                             <AccountMenu fontClass={fontClass} dark={dark} />
                         ) : (
@@ -304,7 +354,7 @@ export default function MarketingNav({ fontClass, overlay = false }) {
                         onClick={() => setDrawerOpen(true)}
                         aria-label={t.common.openMenu}
                         aria-expanded={drawerOpen}
-                        sx={{ display: { xs: 'inline-flex', lg: 'none' }, color: dark ? b.onDark.text : b.ink, mr: -1, '&:focus-visible': dark ? b.focusRingDark : b.focusRing }}
+                        sx={{ display: 'inline-flex', [WIDE]: { display: 'none' }, color: dark ? b.onDark.text : b.ink, mr: -1, '&:focus-visible': dark ? b.focusRingDark : b.focusRing }}
                     >
                         <FiMenu size={22} />
                     </IconButton>

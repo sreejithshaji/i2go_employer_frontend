@@ -8,7 +8,7 @@ export function organizationLd() {
         '@type': 'Organization',
         name: 'I2Go',
         url: absoluteUrl('/'),
-        logo: absoluteUrl('/images/i2go_logo.png'),
+        logo: absoluteUrl('/images/i2go_mark_gold.png'),
     };
 }
 

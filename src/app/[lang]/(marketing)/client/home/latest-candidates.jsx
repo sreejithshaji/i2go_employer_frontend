@@ -30,7 +30,7 @@ const slide = keyframes`
  * fewer than 2 candidates. Hover or keyboard focus pauses both rows; with
  * reduced motion each is a plain sideways-scrolling strip. Card widths use
  * container units of the strip, so the 4 columns match the container.
- * Uses the wide (1440px) column, the same width as the hero's "Just joined" ticker.
+ * Uses the wide (1440px) column, the same width as the hero.
  * Hidden when empty.
  */
 export default function LatestCandidates({ latest = [], total = 0 }) {

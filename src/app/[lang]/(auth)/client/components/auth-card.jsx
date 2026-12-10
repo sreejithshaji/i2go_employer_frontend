@@ -9,11 +9,19 @@ import { COMPANY } from '@/lib/portal/legal';
 import Eyebrow from '@/app/[lang]/(marketing)/client/components/eyebrow';
 import HeroBackground from '@/app/[lang]/(marketing)/client/home/hero-background';
 
-function LogoMark({ size = 44 }) {
+// The logo files are 566 × 600 (gold globe and figure, no lettering; Task 15).
+const LOGO_RATIO = 566 / 600;
+
+/** The logo without a tile: all gold on light backgrounds, white figure + gold globe on `dark`. */
+function LogoMark({ size = 44, dark = false }) {
     return (
-        <Box sx={{ width: size, height: size, borderRadius: `${Math.round(size * 0.3)}px`, bgcolor: '#fff', border: `1px solid ${b.line}`, display: 'grid', placeItems: 'center', boxShadow: b.shadow1, flexShrink: 0 }}>
-            <Image src="/images/i2go_mark.png" alt="" width={Math.round(size * 0.86)} height={Math.round(size * 0.5)} style={{ objectFit: 'contain' }} />
-        </Box>
+        <Image
+            src={dark ? '/images/i2go_mark_white.png' : '/images/i2go_mark_gold.png'}
+            alt=""
+            width={Math.round(size * LOGO_RATIO)}
+            height={size}
+            style={{ objectFit: 'contain', flexShrink: 0 }}
+        />
     );
 }
 
@@ -38,13 +46,11 @@ export default function AuthCard({ title, subtitle, children }) {
                 <Box
                     component={NextLink}
                     href={p.home}
+                    aria-label="I2Go"
                     sx={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 1.5, textDecoration: 'none', color: b.onDark.text, borderRadius: '12px', '&:focus-visible': b.focusRingDark }}
                 >
-                    <LogoMark />
-                    <Box>
-                        <Typography sx={{ color: b.onDark.text, fontSize: 20, fontWeight: 800, letterSpacing: '-0.4px', lineHeight: '24px' }}>I2Go</Typography>
-                        <Typography sx={{ color: b.onDark.bodyStrong, fontSize: 12, fontWeight: 600 }}>{t.common.brandTag}</Typography>
-                    </Box>
+                    <LogoMark size={52} dark />
+                    <Typography sx={{ color: b.onDark.bodyStrong, fontSize: 12, fontWeight: 600 }}>{t.common.brandTag}</Typography>
                 </Box>
 
                 <Box sx={{ my: 'auto', py: 6, maxWidth: 460 }}>
@@ -82,9 +88,8 @@ export default function AuthCard({ title, subtitle, children }) {
                 <Box sx={{ width: '100%', maxWidth: 400 }}>
                     {/* Logo on phones (the brand panel is hidden there) and the language link */}
                     <Stack direction="row" sx={{ alignItems: 'center', justifyContent: { xs: 'space-between', md: 'flex-end' }, mb: { xs: 4, md: 2 } }}>
-                        <Box component={NextLink} href={p.home} sx={{ display: { xs: 'inline-flex', md: 'none' }, alignItems: 'center', gap: 1.25, textDecoration: 'none', color: b.ink, borderRadius: '12px', '&:focus-visible': b.focusRing }}>
+                        <Box component={NextLink} href={p.home} aria-label="I2Go" sx={{ display: { xs: 'inline-flex', md: 'none' }, alignItems: 'center', gap: 1.25, textDecoration: 'none', color: b.ink, borderRadius: '12px', '&:focus-visible': b.focusRing }}>
                             <LogoMark size={40} />
-                            <Typography sx={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.4px' }}>I2Go</Typography>
                         </Box>
                         <LanguageSwitcher sx={{ color: b.muted, fontSize: 14, fontWeight: 600, '&:hover': { color: b.accentText } }} />
                     </Stack>

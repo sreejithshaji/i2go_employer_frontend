@@ -8,9 +8,10 @@ import { ImageResponse } from 'next/og';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-// The logo from public/, read once per server process.
+// The logo from public/ (white figure + gold globe, for the blue background;
+// menu-pages-plan.md, Task 15), read once per server process.
 let logo;
-const loadLogo = () => (logo ??= readFile(join(process.cwd(), 'public/images/i2go_mark.png'), 'base64').then((data) => `data:image/png;base64,${data}`));
+const loadLogo = () => (logo ??= readFile(join(process.cwd(), 'public/images/i2go_mark_white.png'), 'base64').then((data) => `data:image/png;base64,${data}`));
 
 export async function renderOgImage({ eyebrow, title, footer }) {
     const logoSrc = await loadLogo().catch(() => null);
@@ -23,11 +24,8 @@ export async function renderOgImage({ eyebrow, title, footer }) {
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                    <div style={{ width: 72, height: 72, borderRadius: 16, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG by ImageResponse, not a page */}
-                        {logoSrc && <img src={logoSrc} width={62} height={36} alt="" />}
-                    </div>
-                    <div style={{ fontSize: 36, fontWeight: 700 }}>I2Go</div>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- rendered to a PNG by ImageResponse, not a page */}
+                    {logoSrc && <img src={logoSrc} width={68} height={72} alt="" />}
                     <div style={{ fontSize: 28, opacity: 0.85 }}>{eyebrow}</div>
                 </div>
                 <div style={{ display: 'flex', fontSize: title.length > 40 ? 64 : 80, fontWeight: 700, lineHeight: 1.1, maxWidth: 1000 }}>{title}</div>

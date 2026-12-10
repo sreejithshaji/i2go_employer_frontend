@@ -9,6 +9,7 @@ import {
 import { useI18n } from '@/features/i18n';
 import { plural } from '@/lib/i18n/config';
 import { brand as b } from '@/app/theme';
+import CtaButton from '../components/cta-button';
 import HairlineList from '../components/hairline-list';
 import StatBlock from '../components/stat-block';
 import { textLinkSx } from './section-heading';
@@ -21,7 +22,7 @@ import { textLinkSx } from './section-heading';
 
 const linkSx = textLinkSx;
 
-/** 01: "{total} profiles live now" across the live categories, linking up to the category grid (#jobs). */
+/** 01: "{total} profiles live now" across the live categories, linking to the homepage's category grid (#jobs). */
 export function PoolVisual({ total, jobs }) {
     const { t, p } = useI18n();
     const pool = t.landing.employer.pool;
@@ -35,11 +36,7 @@ export function PoolVisual({ total, jobs }) {
                     sx={{ borderTop: `1px solid ${b.line2}`, borderBottom: `1px solid ${b.line2}`, py: 2, maxWidth: 560, '& p + p': { color: b.mutedOnTint } }}
                 />
             )}
-            <Box
-                component={jobs.length > 0 ? 'a' : NextLink}
-                href={jobs.length > 0 ? '#jobs' : p.hub}
-                sx={{ ...linkSx, mt: 1 }}
-            >
+            <Box component={NextLink} href={jobs.length > 0 ? `${p.home}#jobs` : p.hub} sx={{ ...linkSx, mt: 1 }}>
                 {jobs.length > 0 ? pool.byJob : t.landing.employer.explore.browseAll}
                 <FiArrowRight size={16} aria-hidden />
             </Box>
@@ -49,7 +46,7 @@ export function PoolVisual({ total, jobs }) {
 
 const exploreIcons = [<FiBriefcase key="w" />, <FiBookOpen key="e" />, <FiZap key="s" />, <FiGlobe key="l" />, <FiVideo key="v" />];
 
-/** 02: what a profile shows, as a hairline list, and the way into the hub. No cards: the strip under the hero shows them. */
+/** 02: what a profile shows, as a hairline list, and a button into the hub. No cards: the strip under the hero shows them. */
 export function ExploreVisual() {
     const { t, p } = useI18n();
     const explore = t.landing.employer.explore;
@@ -62,10 +59,7 @@ export function ExploreVisual() {
                 items={explore.items.map((item, i) => ({ key: item.label, label: item.label, text: item.text, icon: exploreIcons[i] }))}
                 sx={{ maxWidth: 680 }}
             />
-            <Box component={NextLink} href={p.hub} sx={{ ...linkSx, mt: 1 }}>
-                {explore.browseAll}
-                <FiArrowRight size={16} aria-hidden />
-            </Box>
+            <CtaButton href={p.hub} size="small" sx={{ mt: 2 }}>{explore.browseAll}</CtaButton>
         </Box>
     );
 }
