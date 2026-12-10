@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Box, ButtonBase, Drawer, Grow, IconButton, InputBase, Modal, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
-import { FiMessageCircle, FiSend, FiX } from 'react-icons/fi';
+import { FiSend, FiX } from 'react-icons/fi';
 import { useI18n } from '@/features/i18n';
 import { brand as b } from '@/app/theme';
 import { askHelp, getHelpTopics, logHelpFeedback } from './actions';
+import RajaAvatar from './raja-avatar';
 import { AnswerBody, BotText, Bubble, ChipLabel, ErrorText, NoMatchText, TopicChips, UserText, visuallyHidden } from './help-messages';
 
 // Help chat (help-bot-plan.md, Task 5). A button bottom right on every layout
@@ -115,7 +116,7 @@ export default function HelpBot() {
                     bottom: { xs: 'calc(20px + env(safe-area-inset-bottom, 0px))', sm: 28 },
                     // Above the candidate profile's phone action bar.
                     'body:has([data-bottom-bar]) &': { bottom: { xs: 'calc(88px + env(safe-area-inset-bottom, 0px))', sm: 28 } },
-                    height: 48, pl: 1.75, pr: 2.25, gap: 1, borderRadius: 999,
+                    height: 48, pl: 0.75, pr: 2.25, gap: 1, borderRadius: 999,
                     bgcolor: b.graphite, color: '#fff',
                     fontFamily: b.fontFamily, fontSize: 14, fontWeight: 800, letterSpacing: '-0.2px',
                     boxShadow: '0 8px 22px rgba(10,15,22,0.22)',
@@ -126,7 +127,7 @@ export default function HelpBot() {
                     '@media print': { display: 'none' },
                 }}
             >
-                <Box component="span" sx={{ display: 'inline-flex', color: b.cyan }}><FiMessageCircle size={20} aria-hidden /></Box>
+                <RajaAvatar size={36} />
                 {h.open}
             </ButtonBase>
 
@@ -201,9 +202,7 @@ function ChatPanel({ phone, topics, topicsFailed, onRetryTopics, messages, pendi
         <Box role="dialog" aria-modal="true" aria-labelledby={titleId} sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
             {/* Header: eyebrow, title, close */}
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, px: { xs: 2, sm: 2.5 }, pt: 2, pb: 1.75, bgcolor: b.surface, borderBottom: `1px solid ${b.line}` }}>
-                <Box aria-hidden sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: `${b.radiusSm}px`, bgcolor: b.graphite, color: b.cyan, display: 'grid', placeItems: 'center' }}>
-                    <FiMessageCircle size={20} />
-                </Box>
+                <RajaAvatar size={44} active={pending} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography sx={{ fontSize: 11, lineHeight: 1.4, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: b.accentText }}>
                         {h.eyebrow}
